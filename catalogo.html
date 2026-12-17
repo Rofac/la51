@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1e3c4">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<title>Catálogo</title>
+<meta name="description" content="Catálogo online: prendas con fotos, precios y talles disponibles.">
+<meta property="og:title" content="Catálogo online">
+<meta property="og:image" content="iconos/icono-512.png">
+<style>
+  :root { --rosa:#eac2c2; --rosa2:#f6e3e2; --gris:#3a3332; --gris2:#7a6d6b; --acento:#a35f6b; --fondo:#fbf5f4; --borde:#ecdcdb; --verde:#25a35a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--fondo); color:var(--gris); font-family:-apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  button, input, select { font:inherit; color:inherit; }
+  .cab { background:linear-gradient(180deg, var(--rosa) 0%, var(--rosa2) 70%, var(--fondo) 100%); text-align:center; padding:26px 16px 14px; }
+  .cab img.logo { width:118px; height:118px; border-radius:50%; box-shadow:0 6px 20px rgba(80,40,40,.22); background:var(--rosa); }
+  .cab h1 { font-family:Georgia, "Times New Roman", serif; font-weight:700; letter-spacing:4px; text-transform:uppercase; font-size:24px; margin:12px 0 2px; }
+  .cab .sub { color:var(--gris2); font-size:14px; }
+  .cab .texto { margin:10px auto 0; max-width:520px; font-size:15px; }
+  .redes { display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap; }
+  .redes a { display:inline-flex; align-items:center; gap:6px; text-decoration:none; color:var(--gris); background:#fff; border:1px solid var(--borde); padding:8px 14px; border-radius:22px; font-size:14px; font-weight:600; }
+  .redes a.wa { background:var(--verde); color:#fff; border-color:var(--verde); }
+  .redes svg { width:18px; height:18px; }
+  .barra { position:sticky; top:0; z-index:5; background:rgba(251,245,244,.96); backdrop-filter:blur(6px); padding:10px 12px 6px; border-bottom:1px solid var(--borde); }
+  .buscar { display:flex; gap:8px; max-width:900px; margin:auto; }
+  .buscar input { flex:1; padding:11px 14px; border:1px solid var(--borde); border-radius:24px; background:#fff; font-size:16px; outline:none; }
+  .buscar input:focus { border-color:var(--acento); }
+  .buscar select { border:1px solid var(--borde); border-radius:24px; background:#fff; padding:0 12px; font-size:14px; max-width:130px; }
+  .chips { display:flex; gap:7px; overflow-x:auto; max-width:900px; margin:8px auto 2px; padding-bottom:4px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:0 0 auto; border:1px solid var(--borde); background:#fff; border-radius:18px; padding:6px 13px; font-size:13.5px; cursor:pointer; white-space:nowrap; }
+  .chip.act { background:var(--gris); color:#fff; border-color:var(--gris); }
+  main { max-width:900px; margin:auto; padding:12px 10px 110px; }
+  h2 { font-family:Georgia, serif; font-size:19px; margin:18px 4px 10px; color:var(--acento); }
+  .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+  @media (min-width:640px) { .grid { grid-template-columns:repeat(3, 1fr); gap:14px; } }
+  @media (min-width:880px) { .grid { grid-template-columns:repeat(4, 1fr); } }
+  .p { background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 1px 4px rgba(70,40,40,.10); cursor:pointer; display:flex; flex-direction:column; border:0; padding:0; text-align:left; }
+  .p .img { aspect-ratio:3/4; background:var(--rosa2); position:relative; overflow:hidden; }
+  .p .img img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .3s; }
+  .p .img img.ok { opacity:1; }
+  .p .img .sin { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#c9a5a4; font-size:13px; }
+  .p .tag { position:absolute; left:8px; top:8px; background:rgba(58,51,50,.85); color:#fff; font-size:11px; border-radius:10px; padding:2px 8px; }
+  .p .tx { padding:9px 10px 11px; }
+  .p b { display:block; font-size:14.5px; line-height:1.25; }
+  .p .pr { color:var(--acento); font-weight:800; margin-top:4px; font-size:15.5px; }
+  .p .tl { color:var(--gris2); font-size:12px; margin-top:4px; }
+  .vacio { text-align:center; color:var(--gris2); padding:40px 10px; }
+  .cargando { text-align:center; padding:60px 10px; color:var(--gris2); }
+  .gira { width:36px; height:36px; border:4px solid var(--rosa); border-top-color:var(--acento); border-radius:50%; animation:g 1s linear infinite; margin:0 auto 12px; }
+  @keyframes g { to { transform:rotate(360deg); } }
+  /* detalle */
+  .fondo { position:fixed; inset:0; background:rgba(40,25,25,.55); z-index:20; display:flex; align-items:flex-end; justify-content:center; }
+  @media (min-width:700px) { .fondo { align-items:center; } }
+  .det { background:#fff; width:100%; max-width:560px; max-height:94vh; overflow:auto; border-radius:18px 18px 0 0; position:relative; }
+  @media (min-width:700px) { .det { border-radius:18px; } }
+  .det .x { position:absolute; right:10px; top:10px; z-index:2; width:38px; height:38px; border-radius:50%; border:0; background:rgba(255,255,255,.9); font-size:22px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  .gal { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; background:var(--rosa2); scrollbar-width:none; }
+  .gal::-webkit-scrollbar { display:none; }
+  .gal img { flex:0 0 100%; width:100%; aspect-ratio:3/4; object-fit:cover; scroll-snap-align:center; }
+  .gal .sin { flex:0 0 100%; aspect-ratio:3/4; display:flex; align-items:center; justify-content:center; color:#c9a5a4; }
+  .puntos { display:flex; gap:5px; justify-content:center; margin-top:-22px; position:relative; z-index:1; height:14px; }
+  .puntos i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.6); box-shadow:0 0 2px rgba(0,0,0,.3); }
+  .puntos i.act { background:#fff; }
+  .det .cu { padding:14px 18px 20px; }
+  .det h3 { margin:6px 0 2px; font-size:20px; font-family:Georgia, serif; }
+  .det .pr { color:var(--acento); font-weight:800; font-size:21px; margin-top:4px; }
+  .det .ds { color:var(--gris2); font-size:14.5px; line-height:1.5; margin-top:8px; white-space:pre-line; }
+  .det .et { font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--gris2); margin:16px 0 6px; font-weight:700; }
+  .ops { display:flex; flex-wrap:wrap; gap:7px; }
+  .op { border:1.5px solid var(--borde); background:#fff; border-radius:10px; padding:8px 14px; cursor:pointer; font-weight:600; min-width:46px; }
+  .op.act { border-color:var(--gris); background:var(--gris); color:#fff; }
+  .op .u { display:block; font-size:10px; font-weight:500; opacity:.8; }
+  .acc { display:flex; gap:8px; margin-top:18px; }
+  .det .acc { position:sticky; bottom:0; background:#fff; padding:10px 0 12px; margin-bottom:-20px; box-shadow:0 -8px 12px -10px rgba(0,0,0,.25); }
+  .gal img, .gal .sin { max-height:64vh; }
+  .btn { flex:1; border:0; border-radius:12px; padding:14px; font-weight:800; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; }
+  .btn.wa { background:var(--verde); color:#fff; } .btn.ag { background:var(--rosa2); color:var(--gris); }
+  .btn svg { width:20px; height:20px; }
+  .aviso { color:#b4472f; font-size:13px; margin-top:8px; min-height:16px; }
+  /* bolsa */
+  .bolsa { position:fixed; left:12px; right:12px; bottom:14px; z-index:15; max-width:560px; margin:auto; background:var(--gris); color:#fff; border-radius:16px; padding:12px 14px;
+    display:none; align-items:center; gap:10px; box-shadow:0 8px 24px rgba(0,0,0,.3); cursor:pointer; }
+  .bolsa.ver { display:flex; } .bolsa .n { background:var(--rosa); color:var(--gris); border-radius:12px; padding:2px 9px; font-weight:800; }
+  .bolsa .t { flex:1; font-weight:700; }
+  .lin { display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--borde); }
+  .lin img { width:52px; height:66px; object-fit:cover; border-radius:8px; background:var(--rosa2); }
+  .lin .q { border:0; background:var(--rosa2); border-radius:8px; width:32px; height:32px; font-size:18px; cursor:pointer; }
+  .pie { text-align:center; color:var(--gris2); font-size:12.5px; padding:22px 12px 30px; line-height:1.6; }
+  .pie .rf { opacity:.55; font-size:11px; margin-top:6px; }
+  .apagado { max-width:460px; margin:40px auto; text-align:center; background:#fff; border-radius:16px; padding:26px; }
+</style>
+</head>
+<body>
+<header class="cab" id="cab"><img class="logo" src="iconos/logo.png" alt="" onerror="this.style.display='none'"><h1 id="tNom"></h1><div class="sub" id="tSub"></div></header>
+<div id="app"><div class="cargando"><div class="gira"></div>Cargando el catálogo…</div></div>
+<div class="bolsa" id="bolsa"><span class="n" id="bN">0</span><span class="t">Mi pedido · enviar por WhatsApp</span><span>›</span></div>
+<script src="nube/config.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CFG = window.CONFIG_NUBE || {};
+  /* colores de esta tienda (los de nube/config.js) */
+  if (CFG.colores) { const k = CFG.colores, r = document.documentElement.style;
+    if (k.claro) r.setProperty('--rosa', k.claro); if (k.side) r.setProperty('--gris', k.side); if (k.vivo) r.setProperty('--acento', k.vivo);
+    if (k.rgb) { r.setProperty('--rosa2', `rgba(${k.rgb},.10)`); r.setProperty('--borde', `rgba(${k.rgb},.22)`); r.setProperty('--fondo', `rgba(${k.rgb},.04)`); }
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc && k.claro) tc.content = k.claro; }
+  const GID = String(CFG.tienda || 'mi-tienda').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  const REAL = !!(CFG.apiKey && CFG.apiKey !== 'PEGAR_AQUI');
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const plata = n => '$ ' + Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 0 });
+  const ICO_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 9.2c.2 2.9 2.9 5.6 5.8 5.8l1.2-1.4-2-1.1-1 .7a4.2 4.2 0 0 1-2.1-2.1l.7-1-1.1-2z"/></svg>';
+  const ICO_IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
+  const ORDEN = ['RN', 'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', '3XL', '4XL', '5XL', 'U', 'ÚNICO', 'UNICO'];
+  const ordenTalle = (a, b) => { const k = t => { const u = String(t).toUpperCase(); return /^\d+(\.\d+)?$/.test(u) ? [0, +u] : [1, ORDEN.includes(u) ? ORDEN.indexOf(u) : 99, u]; };
+    const x = k(a), y = k(b); for (let i = 0; i < 3; i++) { if ((x[i] ?? '') < (y[i] ?? '')) return -1; if ((x[i] ?? '') > (y[i] ?? '')) return 1; } return 0; };
+  const waNum = tel => { let t = String(tel || '').replace(/\D/g, ''); if (!t) return ''; if (!t.startsWith('54')) t = '549' + t.replace(/^0/, '').replace(/^(\d{2,4})15/, '$1'); return t; };
+
+  /* ---------------- datos: Firebase (o la nube de prueba del mismo navegador) */
+  let F = null;
+  async function fb() {
+    if (F) return F;
+    const v = '10.12.2';
+    const [appM, fsM] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`)]);
+    const app = appM.initializeApp({ apiKey: CFG.apiKey, authDomain: CFG.authDomain, projectId: CFG.projectId, storageBucket: CFG.storageBucket, messagingSenderId: CFG.messagingSenderId, appId: CFG.appId }, 'catalogo');
+    F = { fsM, db: fsM.getFirestore(app) };
+    return F;
+  }
+  async function leerCatalogo() {
+    if (REAL) { const f = await fb(); const s = await f.fsM.getDoc(f.fsM.doc(f.db, 'catalogo', GID)); return s.exists() ? s.data() : null; }
+    try { return (JSON.parse(localStorage.getItem('simropa:' + GID) || '{}').docs || {})['catalogo/' + GID] || null; } catch (e) { return null; }
+  }
+  const cacheImg = new Map();
+  function simImg(k) {
+    return new Promise(ok => { const r = indexedDB.open('rofac_ropa_sim', 1); r.onupgradeneeded = () => r.result.createObjectStore('img');
+      r.onsuccess = () => { try { const t = r.result.transaction('img').objectStore('img').get(GID + '/' + k); t.onsuccess = () => ok(t.result || ''); t.onerror = () => ok(''); } catch (e) { ok(''); } }; r.onerror = () => ok(''); });
+  }
+  function imagen(nombre, chica) {
+    const k = String(nombre || '').replace(/[^a-zA-Z0-9._-]/g, '') + (chica ? '_t' : '');
+    if (!cacheImg.has(k)) cacheImg.set(k, (async () => {
+      if (!REAL) return simImg(k);
+      try { const f = await fb(); const s = await f.fsM.getDoc(f.fsM.doc(f.db, 'tiendas', GID, 'img', k)); return s.exists() ? s.data().d : ''; } catch (e) { return ''; }
+    })().then(v => (!v && !chica) ? imagen(nombre, true) : v));
+    return cacheImg.get(k);
+  }
+  const ver = new IntersectionObserver(es => es.forEach(x => {
+    if (!x.isIntersecting) return; ver.unobserve(x.target);
+    const im = x.target; imagen(im.dataset.f, true).then(v => { if (v) { im.src = v; im.onload = () => im.classList.add('ok'); } else im.insertAdjacentHTML('afterend', '<div class="sin">Sin foto</div>'); });
+  }), { rootMargin: '300px' });
+
+  /* ---------------- pantalla */
+  let D = null, filtroCat = '', filtroTalle = '', texto = '';
+  const BOLSA_K = 'catalogo_bolsa:' + GID;
+  let bolsa = []; try { bolsa = JSON.parse(localStorage.getItem(BOLSA_K) || '[]'); } catch (e) { bolsa = []; }
+  const guardarBolsa = () => { try { localStorage.setItem(BOLSA_K, JSON.stringify(bolsa)); } catch (e) {} pintarBolsa(); };
+
+  function cabecera() {
+    const t = D.tienda || {};
+    document.title = (t.nombre || 'Catálogo') + ' · ' + (t.titulo || 'Catálogo');
+    $('#tNom').textContent = t.nombre || '';
+    if (t.logo === 'bordo') { const lg = $('#cab img.logo'); if (lg && !/logo_bordo/.test(lg.src)) lg.src = 'iconos/logo_bordo.png'; }
+    $('#tSub').textContent = [t.titulo, t.domicilio].filter(Boolean).join(' · ');
+    const wa = waNum(t.whatsapp);
+    $('#cab').insertAdjacentHTML('beforeend', `${t.texto ? `<div class="texto">${esc(t.texto)}</div>` : ''}<div class="redes">
+      ${wa ? `<a class="wa" href="https://wa.me/${wa}?text=${encodeURIComponent('¡Hola! Vi el catálogo y quería consultar 🛍️')}" target="_blank" rel="noopener">${ICO_WA} WhatsApp</a>` : ''}
+      ${t.instagram ? `<a href="https://instagram.com/${encodeURIComponent(t.instagram)}" target="_blank" rel="noopener">${ICO_IG} @${esc(t.instagram)}</a>` : ''}</div>`);
+  }
+  const tallesDe = p => [...new Set(p.v.map(v => v.t).filter(Boolean))].sort(ordenTalle);
+  const coloresDe = p => [...new Set(p.v.map(v => v.c).filter(Boolean))];
+  const precioP = p => p.p === null || p.p === undefined ? '' : (p.p === p.p2 ? plata(p.p) : `${plata(p.p)} a ${plata(p.p2)}`);
+  function inicio() {
+    cabecera();
+    const talles = [...new Set(D.productos.flatMap(tallesDe))].sort(ordenTalle);
+    $('#app').innerHTML = `<div class="barra"><div class="buscar"><input id="q" type="search" placeholder="Buscar: jean, short, remera…" autocomplete="off">
+        ${talles.length ? `<select id="fT"><option value="">Talle</option>${talles.map(t => `<option>${esc(t)}</option>`).join('')}</select>` : ''}</div>
+      <div class="chips" id="chips"><button class="chip act" data-c="">Todo</button>${D.categorias.map(c => `<button class="chip" data-c="${c.id}">${esc(c.n)}</button>`).join('')}</div></div>
+      <main id="lista"></main>
+      <div class="pie">${D.tienda.pie ? esc(D.tienda.pie) + '<br>' : ''}${D.tienda.domicilio ? esc(D.tienda.domicilio) + '<br>' : ''}Precios y stock sujetos a cambio sin previo aviso.
+        <div class="rf">Catálogo hecho con RoFac</div></div>`;
+    $('#q').oninput = e => { texto = e.target.value.trim().toLowerCase(); pintar(); };
+    if ($('#fT')) $('#fT').onchange = e => { filtroTalle = e.target.value; pintar(); };
+    $('#chips').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; filtroCat = b.dataset.c; document.querySelectorAll('.chip').forEach(x => x.classList.toggle('act', x === b)); pintar(); };
+    pintar(); pintarBolsa();
+    const pid = new URLSearchParams(location.hash.slice(1)).get('p'); if (pid) { const p = D.productos.find(x => String(x.id) === pid); if (p) detalle(p); }
+  }
+  function tarjeta(p) {
+    const tl = tallesDe(p), ult = p.v.length && p.v.every(v => v.u);
+    return `<button class="p" data-p="${p.id}"><div class="img">${p.f.length ? `<img data-f="${esc(p.f[0])}" alt="${esc(p.n)}">` : '<div class="sin">Sin foto</div>'}${ult ? '<span class="tag">Últimas</span>' : ''}</div>
+      <div class="tx"><b>${esc(p.n)}</b>${precioP(p) ? `<div class="pr">${precioP(p)}</div>` : ''}${tl.length ? `<div class="tl">Talles: ${tl.map(esc).join(' · ')}</div>` : ''}</div></button>`;
+  }
+  function pintar() {
+    const ps = D.productos.filter(p => (!filtroCat || String(p.c) === filtroCat) && (!filtroTalle || p.v.some(v => v.t === filtroTalle)) &&
+      (!texto || (p.n + ' ' + p.d + ' ' + p.m + ' ' + p.v.map(v => v.c + ' ' + v.n).join(' ')).toLowerCase().includes(texto)));
+    const el = $('#lista');
+    if (!ps.length) { el.innerHTML = '<div class="vacio">No encontramos prendas con esa búsqueda.</div>'; return; }
+    const grupos = filtroCat || texto ? [{ n: '', ps }] : D.categorias.map(c => ({ n: c.n, ps: ps.filter(p => p.c === c.id) })).filter(g => g.ps.length);
+    el.innerHTML = grupos.map(g => `${g.n ? `<h2>${esc(g.n)}</h2>` : ''}<div class="grid">${g.ps.map(tarjeta).join('')}</div>`).join('');
+    el.querySelectorAll('img[data-f]').forEach(i => ver.observe(i));
+    el.onclick = e => { const b = e.target.closest('[data-p]'); if (b) detalle(D.productos.find(p => String(p.id) === b.dataset.p)); };
+  }
+  function detalle(p) {
+    const tl = tallesDe(p), cl = coloresDe(p);
+    let selT = tl.length === 1 ? tl[0] : '', selC = cl.length === 1 ? cl[0] : '', selN = '';
+    const sinTC = !tl.length && !cl.length, nombres = sinTC ? p.v.map(v => v.n).filter(Boolean) : [];
+    if (nombres.length === 1) selN = nombres[0];
+    const f = document.createElement('div'); f.className = 'fondo';
+    f.innerHTML = `<div class="det"><button class="x" aria-label="Cerrar">×</button>
+      <div class="gal" id="gal">${p.f.length ? p.f.map(n => `<img data-g="${esc(n)}" alt="">`).join('') : '<div class="sin">Sin foto</div>'}</div>
+      ${p.f.length > 1 ? `<div class="puntos">${p.f.map((_, i) => `<i class="${i ? '' : 'act'}"></i>`).join('')}</div>` : ''}
+      <div class="cu"><h3>${esc(p.n)}</h3>${p.m ? `<div style="color:var(--gris2);font-size:13px">${esc(p.m)}</div>` : ''}
+        <div class="pr" id="dPr">${precioP(p)}</div>${p.d ? `<div class="ds">${esc(p.d)}</div>` : ''}
+        ${tl.length ? `<div class="et">Talle</div><div class="ops" id="oT">${tl.map(t => `<button class="op" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+        ${cl.length ? `<div class="et">Color</div><div class="ops" id="oC">${cl.map(c => `<button class="op" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+        ${nombres.length > 1 ? `<div class="et">Opción</div><div class="ops" id="oN">${nombres.map(n => `<button class="op" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+        <div class="aviso" id="dAv"></div>
+        <div class="acc"><button class="btn ag" id="dAg">+ Agregar a mi pedido</button><a class="btn wa" id="dWa" target="_blank" rel="noopener">${ICO_WA} Consultar</a></div></div></div>`;
+    document.body.appendChild(f); document.body.style.overflow = 'hidden';
+    history.replaceState(null, '', '#p=' + p.id);
+    const cerrar = () => { f.remove(); document.body.style.overflow = ''; history.replaceState(null, '', location.pathname + location.search); };
+    f.onclick = e => { if (e.target === f || e.target.closest('.x')) cerrar(); };
+    f.querySelectorAll('img[data-g]').forEach((im, i) => imagen(im.dataset.g, false).then(v => { if (v) im.src = v; }));
+    const gal = $('#gal', f); gal.onscroll = () => { const i = Math.round(gal.scrollLeft / gal.clientWidth); f.querySelectorAll('.puntos i').forEach((x, k) => x.classList.toggle('act', k === i)); };
+    const variante = () => p.v.find(v => (!tl.length || v.t === selT) && (!cl.length || v.c === selC) && (!nombres.length || v.n === selN));
+    const marcar = () => {
+      f.querySelectorAll('[data-t]').forEach(b => { b.classList.toggle('act', b.dataset.t === selT); const hay = p.v.some(v => v.t === b.dataset.t && (!selC || v.c === selC)); b.style.opacity = hay ? 1 : .35; });
+      f.querySelectorAll('[data-c]').forEach(b => { b.classList.toggle('act', b.dataset.c === selC); const hay = p.v.some(v => v.c === b.dataset.c && (!selT || v.t === selT)); b.style.opacity = hay ? 1 : .35; });
+      f.querySelectorAll('[data-n]').forEach(b => b.classList.toggle('act', b.dataset.n === selN));
+      const v = variante(); $('#dAv', f).textContent = (selT || !tl.length) && (selC || !cl.length) && !v ? 'Esa combinación no está disponible ahora.' : (v && v.u ? '¡Queda la última!' : '');
+      if (v && v.p !== null && v.p !== undefined) $('#dPr', f).textContent = plata(v.p); else $('#dPr', f).textContent = precioP(p);
+      $('#dWa', f).href = waLink([{ n: p.n, t: selT, c: selC || selN, p: v ? v.p : null, id: p.id }], true);
+    };
+    f.onclick = e => {
+      if (e.target === f || e.target.closest('.x')) return cerrar();
+      const t = e.target.closest('[data-t]'), c = e.target.closest('[data-c]'), n = e.target.closest('[data-n]');
+      if (t) selT = selT === t.dataset.t ? '' : t.dataset.t; if (c) selC = selC === c.dataset.c ? '' : c.dataset.c; if (n) selN = n.dataset.n;
+      if (t || c || n) marcar();
+    };
+    $('#dAg', f).onclick = () => {
+      if ((tl.length && !selT) || (cl.length > 1 && !selC) || (nombres.length > 1 && !selN)) { $('#dAv', f).textContent = 'Elegí ' + [tl.length && !selT ? 'el talle' : '', cl.length > 1 && !selC ? 'el color' : '', nombres.length > 1 && !selN ? 'la opción' : ''].filter(Boolean).join(' y '); return; }
+      const v = variante(); if (!v) { $('#dAv', f).textContent = 'Esa combinación no está disponible ahora.'; return; }
+      bolsa.push({ id: p.id, n: p.n, t: selT, c: selC || selN, p: v.p, f: p.f[0] || '' }); guardarBolsa(); cerrar();
+    };
+    marcar();
+  }
+  function waLink(items, consulta) {
+    const t = D.tienda || {}, num = waNum(t.whatsapp);
+    const lineas = items.map(i => `• ${i.n}${i.t ? ' · talle ' + i.t : ''}${i.c ? ' · ' + i.c : ''}${i.p !== null && i.p !== undefined ? ' (' + plata(i.p) + ')' : ''}`);
+    const total = items.every(i => i.p !== null && i.p !== undefined) && items.length > 1 ? `\nTotal: ${plata(items.reduce((a, i) => a + i.p, 0))}` : '';
+    const msg = consulta ? `¡Hola! Vi en el catálogo:\n${lineas.join('\n')}\n¿Está disponible? 🛍️` : `¡Hola! Quiero hacer este pedido:\n${lineas.join('\n')}${total}\n¿Me confirman si está disponible? 🛍️`;
+    return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+  }
+  function pintarBolsa() { $('#bN').textContent = bolsa.length; $('#bolsa').classList.toggle('ver', bolsa.length > 0 && !!D); }
+  $('#bolsa').onclick = () => {
+    const f = document.createElement('div'); f.className = 'fondo';
+    const pintarL = () => {
+      f.innerHTML = `<div class="det"><button class="x">×</button><div class="cu"><h3>Mi pedido</h3>
+        ${bolsa.map((i, k) => `<div class="lin"><img data-k="${k}" alt=""><div style="flex:1"><b>${esc(i.n)}</b><div style="color:var(--gris2);font-size:13px">${[i.t ? 'Talle ' + i.t : '', i.c].filter(Boolean).map(esc).join(' · ')}</div>
+          ${i.p !== null && i.p !== undefined ? `<div style="color:var(--acento);font-weight:800">${plata(i.p)}</div>` : ''}</div><button class="q" data-q="${k}" aria-label="Quitar">×</button></div>`).join('') || '<div class="vacio">Vacío</div>'}
+        <p style="color:var(--gris2);font-size:13px">Al tocar "Enviar" se abre WhatsApp con tu pedido escrito. La tienda te confirma disponibilidad, pago y envío.</p>
+        <div class="acc">${bolsa.length ? `<a class="btn wa" href="${waLink(bolsa, false)}" target="_blank" rel="noopener" id="bEnv">${ICO_WA} Enviar por WhatsApp</a>` : ''}</div>
+        ${bolsa.length ? '<button class="btn ag" style="margin-top:8px;width:100%" id="bVac">Vaciar</button>' : ''}</div></div>`;
+      f.querySelectorAll('img[data-k]').forEach(im => { const i = bolsa[+im.dataset.k]; if (i && i.f) imagen(i.f, true).then(v => { if (v) im.src = v; }); });
+    };
+    pintarL(); document.body.appendChild(f);
+    f.onclick = e => {
+      if (e.target === f || e.target.closest('.x')) { f.remove(); return; }
+      const q = e.target.closest('[data-q]'); if (q) { bolsa.splice(+q.dataset.q, 1); guardarBolsa(); if (!bolsa.length) f.remove(); else pintarL(); }
+      if (e.target.closest('#bVac')) { bolsa = []; guardarBolsa(); f.remove(); }
+    };
+  };
+
+  (async () => {
+    try { D = await leerCatalogo(); }
+    catch (e) { $('#app').innerHTML = '<div class="apagado">No se pudo cargar el catálogo. Revisá tu conexión y probá de nuevo.</div>'; return; }
+    if (!D || D.apagado || !D.productos) {
+      if (D && D.tienda) { D.productos = D.productos || []; D.categorias = []; cabecera(); }
+      else $('#tNom').textContent = CFG.nombre || '';
+      $('#app').innerHTML = '<div class="apagado">El catálogo online no está disponible en este momento.<br>Escribinos por WhatsApp o Instagram 🛍️</div>'; return;
+    }
+    bolsa = bolsa.filter(i => D.productos.some(p => p.id === i.id));
+    inicio();
+  })();
+})();
+</script>
+</body>
+</html>

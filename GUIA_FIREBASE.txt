@@ -1,0 +1,46 @@
+TIENDA EN LA NUBE - CÓMO PREPARARLA PARA UNA TIENDA NUEVA (para Rodrigo)
+=======================================================================
+Es igual que con el gimnasio (unos 15 minutos). Cada tienda tiene su propio proyecto de Firebase.
+
+A) CREAR EL PROYECTO
+ 1. https://console.firebase.google.com con el Gmail de RoFac.
+ 2. "Crear un proyecto" -> nombre: tienda-NOMBRE (ej: tienda-la51). Google Analytics: desactivado.
+
+B) INGRESO CON MAIL Y CONTRASEÑA
+ 3. Compilación > Authentication > Comenzar > "Correo electrónico/contraseña" > Habilitar > Guardar.
+
+C) BASE DE DATOS
+ 4. Firestore Database > Crear base de datos > ubicación southamerica-east1 (San Pablo)
+    > "modo de producción" > Crear.
+ 5. Pestaña "Reglas": borrá todo, pegá el contenido de firestore.rules y tocá "Publicar".
+    OJO: son reglas DISTINTAS a las del gimnasio (tienen el catálogo online y las fotos).
+
+D) DATOS DE CONEXIÓN
+ 6. Engranaje > Configuración del proyecto > "Tus apps" > ícono </> > apodo: tienda > Registrar.
+ 7. Copiá cada valor a nube\config.js (Bloc de notas):
+       tienda: 'la51'   <- nombre corto SIN espacios ni acentos (no cambiarlo después)
+       apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId
+    (No hace falta activar "Storage": las fotos van en la base de datos.)
+
+E) SUBIRLO (GitHub Pages)
+ 8. Repositorio nuevo, por ejemplo "la51" (Public) en rofac.github.io.
+ 9. Subí TODO el contenido de la carpeta RopaNube -> Settings > Pages > main / (root) > Save.
+    Queda en:  https://rofac.github.io/la51/
+    Catálogo:  https://rofac.github.io/la51/catalogo.html   <- este va en la bio de Instagram
+10. El dominio rofac.github.io ya hay que agregarlo en este proyecto también:
+    Authentication > Configuración > Dominios autorizados > Agregar dominio > rofac.github.io
+
+F) PRIMERA VEZ CON EL CLIENTE
+11. Abrí la dirección: aparece "Creá la cuenta de la tienda". El dueño pone su nombre, SU mail y
+    una contraseña. Acepta los términos y ya está adentro, con 30 días de prueba.
+12. Configuración: WhatsApp del negocio (es al que le llegan los pedidos del catálogo), Instagram,
+    dirección. Usuarios para vendedores: Datos > Usuarios > Nuevo usuario.
+
+G) LICENCIA
+13. Configuración > Licencia > "Código de la tienda". generar_licencia.py -> opción 15 (Tienda de
+    ropa) -> nombre EXACTO como figura en Configuración -> el código -> vencimiento.
+
+CUPO GRATIS (plan Spark, sin tarjeta): 50.000 lecturas y 20.000 escrituras por día, 1 GB de datos.
+Cada foto ocupa unos 250 KB (las dos medidas): entran unas 3.500 fotos. Cada cliente que abre el
+catálogo lee 1 documento + las fotos que mira (la primera vez). Si se pasara, se frena hasta el otro
+día; no cobra nada porque no tiene tarjeta. El uso se ve en Firestore Database > Uso.

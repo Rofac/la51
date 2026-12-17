@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><link rel="icon" href="static/tienda.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3a3332">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="La 51">
+<title>Gestión</title>
+<link rel="stylesheet" href="static/estilo.css?v=1.0.0">
+<link rel="stylesheet" href="static/tema.css?v=1.0.0">
+<script>try { if (localStorage.getItem('tema') === 'dark') document.documentElement.dataset.theme = 'dark'; if (localStorage.getItem('mini') === '1') document.documentElement.classList.add('mini-pre'); } catch (e) {}</script>
+</head>
+<body>
+<div id="app" style="visibility:hidden">
+  <aside id="side">
+    <div class="marca">
+      <div class="logo" id="logo"></div>
+      <div class="gymnom" id="gymNom"></div>
+      <div class="herr">
+        <button id="btnTema" title="Modo oscuro / claro"></button>
+        <button id="btnMini" title="Achicar / agrandar menú"></button>
+      </div>
+    </div>
+    <nav id="menu"></nav>
+    <div class="firma-sw" id="firmaSw"><span class="fs-larga"></span><span class="fs-corta">RF</span></div>
+  </aside>
+  <div id="cuerpo">
+    <header id="top">
+      <button class="tb" id="btnMenuMov" title="Menú"></button>
+      <div class="tit" id="topTit"></div>
+      <div class="sp"></div>
+      <button class="tb" id="btnTurnoRapido" title="Vender"></button>
+      <button class="tb" id="btnAyuda"></button>
+      <button class="tb" id="btnNotif"></button>
+      <span class="usr" id="usr"></span>
+      <button class="tb" id="btnSalir" title="Cerrar sesión"></button>
+    </header>
+    <div id="bannerLic" style="display:none"></div>
+    <main id="main"></main>
+  </div>
+</div>
+<div id="velo"></div>
+<div id="flyout"></div>
+<div id="notifs"></div>
+<div id="toast"></div>
+<div id="pieImpresion"></div>
+<script src="nube/marca.js?v=1.0.0"></script>
+<script src="nube/config.js?v=1.0.0"></script>
+<script src="lib/sql-wasm.js"></script>
+<script src="nube/ed25519.js?v=1.0.0"></script>
+<script src="nube/barras.js?v=1.0.0"></script>
+<script src="nube/motor.js?v=1.0.0"></script>
+<script src="nube/servidor.js?v=1.0.0"></script>
+<script src="nube/plantillas.js?v=1.0.0"></script>
+<script src="nube/entrar.js?v=1.0.0"></script>
+<script src="static/legal.js?v=1.0.0"></script>
+<script src="static/app.js?v=1.0.0"></script>
+<script src="static/datos.js?v=1.0.0"></script>
+<script src="static/caja.js?v=1.0.0"></script>
+<script src="static/productos.js?v=1.0.0"></script>
+<script src="static/pedidos.js?v=1.0.0"></script>
+<script src="static/gestion.js?v=1.0.0"></script>
+<script src="nube/recordatorio.js?v=1.0.0"></script>
+<script>
+  document.querySelector('#firmaSw').title = MARCA_TEXTO; document.querySelector('#firmaSw .fs-larga').textContent = MARCA_TEXTO;
+  document.getElementById('pieImpresion').textContent = 'Sistema de gestión ' + MARCA_TEXTO;
+  ENTRAR.iniciar();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

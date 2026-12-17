@@ -1,0 +1,48 @@
+rules_version = '2';
+// Reglas de seguridad de la Tienda en la nube (RoFac). Se pegan en Firebase > Firestore Database > Reglas > Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function tienda(gid) { return /databases/$(database)/documents/tiendas/$(gid); }
+    function miembro(gid) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/tiendas/$(gid)/miembros/$(request.auth.uid))
+        && get(/databases/$(database)/documents/tiendas/$(gid)/miembros/$(request.auth.uid)).data.activo == true;
+    }
+    function admin(gid) {
+      return miembro(gid) && get(/databases/$(database)/documents/tiendas/$(gid)/miembros/$(request.auth.uid)).data.rol == 'ADMIN';
+    }
+    function duena(gid) { return request.auth != null && exists(tienda(gid)) && get(tienda(gid)).data.owner == request.auth.uid; }
+
+    // nombre de la tienda: se ve en la pantalla de ingreso (antes de entrar)
+    match /publico/{gid} {
+      allow read: if true;
+      allow create: if duena(gid);
+      allow update: if admin(gid);
+    }
+    // catálogo online: lo ve cualquiera con el link (sólo prendas, precios y talles; nunca datos de clientes)
+    match /catalogo/{gid} {
+      allow read: if true;
+      allow write: if miembro(gid);
+    }
+    match /tiendas/{gid} {
+      allow read, update: if miembro(gid);
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
+      match /filas/{id} { allow read, write: if miembro(gid); }
+      // fotos de las prendas: se ven en el catálogo online, las suben los usuarios de la tienda
+      match /img/{id} {
+        allow read: if true;
+        allow write: if miembro(gid);
+        allow delete: if miembro(gid);
+      }
+      match /miembros/{uid} {
+        allow read: if request.auth != null && (request.auth.uid == uid || miembro(gid));
+        allow write: if admin(gid) || (request.auth.uid == uid && duena(gid));
+      }
+      // usuario de un vendedor -> su cuenta interna (para poder entrar con "usuario" en vez de mail)
+      match /login/{usuario} {
+        allow read: if true;
+        allow write: if admin(gid);
+      }
+    }
+  }
+}

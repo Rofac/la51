@@ -1,0 +1,33 @@
+SISTEMA DE GESTIÓN PARA TIENDAS DE ROPA - VERSIÓN EN LA NUBE
+============================================================
+Entrás desde cualquier lado: el celular, la tablet o la compu del local.
+Lo que se guarda en un equipo lo ven todos al instante.
+
+ENTRAR
+ - Abrí la dirección que te pasamos (conviene ponerla como aplicación, ver abajo).
+ - Dueña: entrás con tu MAIL y tu contraseña.
+ - Vendedoras: entran con el USUARIO y la contraseña que les creó la administradora.
+ - ¿Te olvidaste la contraseña? En el ingreso tocá "¿Olvidaste la contraseña?" (te llega un mail;
+   mirá en Spam). Las vendedoras le piden una nueva a la administradora.
+
+PONERLO COMO APLICACIÓN
+ - iPhone (Safari): botón Compartir > "Agregar a inicio".
+ - Android (Chrome): los tres puntitos > "Agregar a la pantalla principal".
+ - Compu (Chrome o Edge): el ícono de instalar en la barra de direcciones.
+
+CATÁLOGO ONLINE PARA TUS CLIENTAS
+ - En "Catálogo con fotos" está el link: ponelo en la bio de Instagram o mandalo por WhatsApp.
+ - Tus clientes ven las prendas con fotos, precio y los talles que hay. Eligen y te mandan el pedido
+   por WhatsApp. Se actualiza solo cuando vendés o cargás algo.
+ - Aparece todo lo que tiene stock y está tildado "Mostrar en el catálogo".
+ - Se apaga, o se sacan los precios, en Datos > Configuración > Catálogo online.
+
+SIN INTERNET
+ - Se puede mirar lo último que bajó ese equipo, pero NO se puede guardar (vender, cargar).
+   Si se corta el WiFi del local, usá los datos del celular.
+
+COPIA DE SEGURIDAD
+ - Una vez por mes: Datos > Configuración > "Descargar copia de la base de datos" y guardala.
+
+VENDEDORAS QUE SE VAN
+ - Datos > Usuarios > Modificar > destildar "Usuario activo". Ya no puede entrar desde ningún lado.

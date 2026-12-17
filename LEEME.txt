@@ -1,0 +1,46 @@
+TIENDA DE ROPA EN LA NUBE (RoFac v1.0) - NOTAS PARA RODRIGO
+===========================================================
+Qué es: el mismo Sistema Tienda de Ropa de PC (mismas pantallas, mismas reglas: talles y colores,
+código de barras y etiquetas, ventas con varios medios, cambios, cuenta corriente, apartados,
+pedidos, compras, caja e informes) pero funciona en el navegador y guarda en Firebase.
+No necesita PC prendida ni servidor pago. Hecho sobre la base del Gimnasio en la nube.
+
+LO NUEVO
+ - CATÁLOGO ONLINE (catalogo.html): página abierta a todos, para la bio de Instagram. Muestra las
+   prendas con stock (fotos, precio, talles y colores que hay). El cliente elige talle y color y manda
+   el pedido por WhatsApp con un toque. Se actualiza solo cuando se vende, se carga o se cambia algo.
+   Nunca muestra costos, cantidades exactas ni datos de clientes. Se apaga en Configuración.
+ - Las FOTOS de las prendas se achican en el celular antes de subirlas (grande 1080 px, chica 400 px)
+   y van cada una a su documento en la nube. Cada equipo las baja una sola vez.
+
+CARPETAS
+ index.html        el sistema
+ catalogo.html     el catálogo online para los clientes
+ nube/config.js    <- LO ÚNICO QUE SE CAMBIA POR CADA TIENDA (ver GUIA_FIREBASE.txt)
+ nube/*.js         el "servidor" (traducción de app.py), las impresiones y la conexión con la nube
+ static/           las pantallas (las mismas del programa de PC, con pocos cambios)
+ static/tema.css   los colores de la tienda (La 51: negro y dorado)
+ iconos/           logo.png (el de la tienda) e íconos de la app
+ lib/              base de datos dentro del navegador (sql.js)
+ firestore.rules   reglas de seguridad para pegar en Firebase
+
+PARA OTRA TIENDA: copiar la carpeta, cambiar nube/config.js (nombre, colores), iconos/logo.png,
+iconos/icono-*.png y static/tema.css. Lo demás queda igual.
+
+LICENCIA: prefijo ROP, opción 15 del generador (Tienda de ropa). El "código de equipo" es el
+código de la tienda que aparece en Configuración > Licencia: vale para todos los equipos.
+
+MODO PRUEBA: si nube/config.js dice apiKey: 'PEGAR_AQUI', funciona sin Firebase, sólo en ese
+navegador (sirve para mostrarla). Aparece un cartel amarillo "MODO PRUEBA".
+
+VERSIÓN NUEVA: subir los archivos al repositorio SIN pisar nube/config.js. Cambiar VERSION en sw.js.
+
+PRUEBAS HECHAS
+ - Se corrió el MISMO recorrido automático del programa de PC (pruebas/escenario.py, 549 pasos:
+   ventas, cambios, fiado, apartados, pedidos, compras, caja, anulaciones, 300 operaciones al azar,
+   licencia vencida, términos, borrar clienta) contra la versión nube: todos los importes, stocks,
+   saldos, cajas e informes dieron IGUAL que en la PC. Las únicas diferencias son las esperadas
+   (usuario con mail, contraseñas de 6 o más, textos de los términos nuevos).
+ - Navegador (PC y celular): crear la cuenta, aceptar términos, cargar prendas con fotos, vender con
+   dos medios, pedido con envío, ticket, etiquetas, catálogo PDF y catálogo online (elegir talle,
+   armar pedido y mandarlo por WhatsApp). Sin errores.
