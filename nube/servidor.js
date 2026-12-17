@@ -784,8 +784,19 @@
     const v = q1('SELECT v.*, c.nombre AS cliente FROM ventas v LEFT JOIN clientes c ON c.id = v.cliente_id WHERE v.id = ?', [params.vid]);
     if (!v) err(`No existe la venta N° ${params.vid}`);
     v.items = q('SELECT * FROM venta_items WHERE venta_id = ? ORDER BY id', [params.vid]);
+    v.pagos = q("SELECT medio, monto FROM pagos WHERE venta_id = ? AND estado = 'ACTIVO'", [params.vid]);
     return v;
   }, { perm: ['caja', 'informes'] });
+  /* FACTURA ELECTRÓNICA (la pide el Puente ARCA de la compu de la caja; acá sólo se anota el resultado) */
+  const FAC_CAMPOS = ['fac_ref', 'fac_estado', 'fac_numero', 'fac_cae', 'fac_vto', 'fac_doc', 'fac_obs', 'nc_estado', 'nc_numero', 'nc_cae'];
+  R('POST', '/api/ventas/<int:vid>/factura', 'venta_factura', ({ params, d }) => {
+    const v = q1('SELECT id FROM ventas WHERE id = ?', [params.vid]); if (!v) err(`No existe la venta N° ${params.vid}`);
+    const set = FAC_CAMPOS.filter(k => d[k] !== undefined);
+    if (set.length) run(`UPDATE ventas SET ${set.map(k => k + ' = ?').join(', ')} WHERE id = ?`, [...set.map(k => txt(d[k], 300)), params.vid]);
+    return { ok: true };
+  }, { perm: ['caja'] });
+  R('GET', '/api/ventas-factura-pendientes', 'ventas_fac_pend', () =>
+    q("SELECT id, total, estado, anulada_motivo, fac_ref, fac_estado, fac_numero, nc_estado FROM ventas WHERE fac_estado = 'PENDIENTE' OR nc_estado = 'PENDIENTE' ORDER BY id LIMIT 200"), { perm: ['caja'] });
   R('GET', '/api/ventas', 'ventas_listar', ({ args }) => {
     const sql = 'SELECT v.*, c.nombre AS cliente FROM ventas v LEFT JOIN clientes c ON c.id = v.cliente_id WHERE ';
     let out;
@@ -811,7 +822,9 @@
     }
     anularPagos('venta_id = ?', [params.vid]);
     run("UPDATE ventas SET estado = 'ANULADA', anulada_motivo = ?, anulada_por = ?, anulada_fecha = ? WHERE id = ?", [motivo, operador(), ahora(), params.vid]);
-    return { ok: true };
+    // tenía factura (o estaba por tenerla): la nota de crédito la hace el Puente ARCA de la caja (ahora o cuando abran esa compu)
+    if (['AUTORIZADA', 'PENDIENTE'].includes(v.fac_estado) && !v.nc_estado) run("UPDATE ventas SET nc_estado = 'PENDIENTE' WHERE id = ?", [params.vid]);
+    return { ok: true, nota_credito: ['AUTORIZADA', 'PENDIENTE'].includes(v.fac_estado) };
   }, { perm: ['anular'] });
 
   /* ---------------------------------------------------------------- pedidos (Instagram / WhatsApp) y apartados */

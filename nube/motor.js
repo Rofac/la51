@@ -55,7 +55,9 @@ CREATE TABLE IF NOT EXISTS caja_movimientos (id INTEGER PRIMARY KEY AUTOINCREMEN
   importe REAL NOT NULL, usuario TEXT DEFAULT '');
 CREATE TABLE IF NOT EXISTS ventas (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, caja_id INTEGER, cliente_id INTEGER, canal TEXT DEFAULT 'LOCAL',
   subtotal REAL DEFAULT 0, descuento REAL DEFAULT 0, total REAL DEFAULT 0, nota TEXT DEFAULT '', tipo TEXT DEFAULT 'VENTA', estado TEXT DEFAULT 'ACTIVA',
-  anulada_motivo TEXT DEFAULT '', anulada_por TEXT DEFAULT '', anulada_fecha TEXT DEFAULT '', usuario TEXT DEFAULT '');
+  anulada_motivo TEXT DEFAULT '', anulada_por TEXT DEFAULT '', anulada_fecha TEXT DEFAULT '', usuario TEXT DEFAULT '',
+  fac_ref TEXT DEFAULT '', fac_estado TEXT DEFAULT '', fac_numero TEXT DEFAULT '', fac_cae TEXT DEFAULT '', fac_vto TEXT DEFAULT '', fac_doc TEXT DEFAULT '', fac_obs TEXT DEFAULT '',
+  nc_estado TEXT DEFAULT '', nc_numero TEXT DEFAULT '', nc_cae TEXT DEFAULT '');
 CREATE INDEX IF NOT EXISTS idx_ven ON ventas(fecha);
 CREATE TABLE IF NOT EXISTS venta_items (id INTEGER PRIMARY KEY AUTOINCREMENT, venta_id INTEGER NOT NULL, variante_id INTEGER, descripcion TEXT NOT NULL,
   cantidad REAL NOT NULL, precio REAL NOT NULL, costo REAL DEFAULT 0, total REAL NOT NULL);

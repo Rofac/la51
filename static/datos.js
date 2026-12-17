@@ -99,6 +99,7 @@ P.config = async (main) => {
       ${si('stock_negativo', 'Dejar vender aunque no haya stock', 'Si lo destildás, no deja vender ni cargar pedidos de lo que no hay.')}
       ${si('usa_envios', 'Hacemos envíos', 'En los pedidos aparece la opción Envío (dirección, transporte, costo y N° de guía). Si no hacen envíos, destildalo y sólo queda "Retira en el local".')}
       <div style="grid-column:1/-1"><label>Categorías de gastos (separadas por coma)</label><input name="categorias_gasto" value="${esc(c.categorias_gasto)}"></div></div></div>
+    <div class="card"><h3>${ico('lista')} Factura electrónica (ARCA)</h3><div id="cfFac"><span class="muted">Buscando el Puente ARCA…</span></div></div>
     <div class="card"><h3>${ico('lock')} Seguridad</h3><div class="g">${inp('minutos_inactividad', 'Cerrar la sesión si nadie la usa (minutos)', 'number', '0 = nunca')}</div></div>
     <div class="card"><h3>${ico('foto')} Catálogo online (para tus clientes)</h3>
       <div class="g">${si('catalogo_online', 'Publicar el catálogo online', 'Muestra las prendas que tienen stock y están marcadas "Mostrar en el catálogo". No muestra costos, cantidades ni datos de clientes.')}

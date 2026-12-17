@@ -340,10 +340,18 @@ async function cobrarVenta() {
       cliente_id: CJ.cliente ? CJ.cliente.id : null, descuento: CJ.desc, descuento_tipo: CJ.descTipo });
     const cli = CJ.cliente;
     CJ.carrito = []; CJ.cliente = null; CJ.desc = '';
+    let fac = null;   // Factura C por el Puente ARCA (sólo en la compu de la caja)
+    if (window.FAC && FAC.quiere(r.total, cambio)) {
+      const esp = modal('Facturando…', `<div style="text-align:center;padding:14px">${ico('lista')}<div style="margin-top:8px">Pidiendo el CAE a ARCA…</div></div>`, '', '', 'lista');
+      try { fac = await FAC.facturar(r.id); } catch (e) { toast('La venta se guardó, pero no se pudo facturar: ' + e.message + '. Podés facturarla después desde "Ventas".', 'err'); }
+      esp.cerrar(); FAC.despuesDeVender();
+    }
     const m = modal(cambio ? 'Cambio registrado' : 'Venta registrada', `<div class="cob-tot">${money(Math.abs(r.total))}</div><p style="text-align:center">${esc(pagos.map(p => MEDIOS_TXT[p.medio] + ' ' + money(p.monto)).join(' + ') || 'Sin diferencia')}</p>
-      ${cli && r.saldo_cliente !== null ? `<p style="text-align:center">${esc(cli.nombre)}: ${r.saldo_cliente > 0.009 ? `<b class="neg">debe ${money(r.saldo_cliente)}</b>` : r.saldo_cliente < -0.009 ? `<b class="pos">tiene ${money(-r.saldo_cliente)} a favor</b>` : 'al día'}</p>` : ''}`,
-      `<button class="btn" id="vrC">${ico('print')} Comprobante</button><button class="btn" id="vrR">${ico('regalo')} Ticket de cambio</button><button class="btn pri" data-cerrar>Seguir vendiendo</button>`, '', 'okc');
+      ${cli && r.saldo_cliente !== null ? `<p style="text-align:center">${esc(cli.nombre)}: ${r.saldo_cliente > 0.009 ? `<b class="neg">debe ${money(r.saldo_cliente)}</b>` : r.saldo_cliente < -0.009 ? `<b class="pos">tiene ${money(-r.saldo_cliente)} a favor</b>` : 'al día'}</p>` : ''}
+      ${fac ? `<p style="text-align:center" class="${fac.estado === 'AUTORIZADO' ? 'pos' : 'neg'}">${fac.estado === 'AUTORIZADO' ? `<b>Factura C ${esc(fac.numero)}</b> · CAE ${esc(fac.cae)}${fac.simulado ? ' · <b>PRUEBA</b>' : ''}` : fac.estado === 'PENDIENTE' ? '<b>Factura pendiente</b>: se manda sola a ARCA cuando vuelva internet' : '<b>ARCA no aceptó la factura</b>: ' + esc(fac.obs || '')}</p>` : ''}`,
+      `${fac && fac.estado !== 'RECHAZADO' ? `<button class="btn" id="vrF">${ico('lista')} Ticket factura</button>` : ''}<button class="btn" id="vrC">${ico('print')} Comprobante</button><button class="btn" id="vrR">${ico('regalo')} Ticket de cambio</button><button class="btn pri" data-cerrar>Seguir vendiendo</button>`, '', 'okc');
     $('#vrC', m).onclick = () => window.open(`/comprobante/venta/${r.id}`, '_blank');
+    if ($('#vrF', m)) $('#vrF', m).onclick = () => FAC.verTicket(fac.ref);
     $('#vrR', m).onclick = () => window.open(`/comprobante/venta/${r.id}?regalo=1`, '_blank');
     m.alCerrar = () => ir('vender');
   } catch (x) { fallo(x); }
@@ -379,24 +387,55 @@ function editarCliente(c, luego) {
 
 async function misVentas() {
   let l; try { l = await api('/api/ventas'); } catch (e) { return fallo(e); }
-  const m = modal('Ventas de esta caja', `<div class="tw" style="max-height:65vh;overflow:auto"><table class="t comp"><thead><tr><th>N°</th><th>Hora</th><th>Productos</th><th>Pago</th><th class="r">Total</th><th></th></tr></thead><tbody>
+  const m = modal('Ventas de esta caja', `<div class="tw" style="max-height:65vh;overflow:auto"><table class="t comp"><thead><tr><th>N°</th><th>Hora</th><th>Productos</th><th>Pago</th><th class="r">Total</th><th>Factura</th><th></th></tr></thead><tbody>
     ${l.map(v => `<tr class="${v.estado === 'ANULADA' ? 'anulado' : ''}"><td>${v.id}</td><td>${v.fecha.slice(11, 16)}</td>
       <td>${v.tipo === 'CAMBIO' ? '<span class="pill rosa">Cambio</span> ' : ''}${esc(v.items.map(i => (i.cantidad < 0 ? 'trae ' + num(-i.cantidad) : num(i.cantidad)) + ' ' + i.descripcion).join(', '))}${v.cliente ? `<div class="muted chico">${esc(v.cliente)}</div>` : ''}${v.estado === 'ANULADA' ? `<div class="neg chico">ANULADA: ${esc(v.anulada_motivo)}</div>` : ''}</td>
       <td>${esc(v.pagos.map(x => MEDIOS_TXT[x.medio] + (v.pagos.length > 1 || x.monto < 0 ? ' ' + money0(x.monto) : '')).join(' + ') || '—')}</td><td class="r"><b>${money(v.total)}</b>${v.descuento ? `<div class="muted chico">desc. ${money0(v.descuento)}</div>` : ''}</td>
+      <td class="chico">${celdaFactura(v)}</td>
       <td><div class="acc"><button class="ab gris" data-re="${v.id}" data-tip="Comprobante">${ico('print')}</button><button class="ab gris" data-rg="${v.id}" data-tip="Ticket de cambio (sin precios)">${ico('regalo')}</button>
-        ${v.estado === 'ACTIVA' && puede('anular') ? `<button class="ab rosa" data-an="${v.id}" data-tip="Anular">${ico('xc')}</button>` : ''}</div></td></tr>`).join('') || '<tr><td colspan="6" class="vacio">Todavía no vendiste nada</td></tr>'}
+        ${v.estado === 'ACTIVA' && puede('anular') ? `<button class="ab rosa" data-an="${v.id}" data-tip="Anular">${ico('xc')}</button>` : ''}</div></td></tr>`).join('') || '<tr><td colspan="7" class="vacio">Todavía no vendiste nada</td></tr>'}
     </tbody></table></div>`, '<button class="btn pri" data-cerrar>Cerrar</button>', 'xl', 'lista');
   m.onclick = async ev => {
     const re = ev.target.closest('[data-re]'); if (re) return window.open(`/comprobante/venta/${re.dataset.re}`, '_blank');
     const rg = ev.target.closest('[data-rg]'); if (rg) return window.open(`/comprobante/venta/${rg.dataset.rg}?regalo=1`, '_blank');
+    const ft = ev.target.closest('[data-ft]'); if (ft) return FAC.verTicket(ft.dataset.ft);
+    const fa = ev.target.closest('[data-fa]');
+    if (fa) {
+      if (!await confirmar(`¿Hacer la Factura C de la venta N° ${fa.dataset.fa}?<br><span class="muted">A Consumidor Final, salvo que cargues un CUIT/DNI con "Datos" al lado de Cobrar.</span>`, 'Facturar', false)) return;
+      fa.disabled = true;
+      try { await FAC.facturar(+fa.dataset.fa); m.cerrar(); misVentas(); } catch (x) { fa.disabled = false; fallo(x); }
+      return;
+    }
     const an = ev.target.closest('[data-an]');
     if (an) {
       const mot = await pedirMotivo('Anular venta', 'La venta queda anulada (no se borra), vuelve el stock y deja de contar en la caja.');
       if (!mot) return;
-      try { await api(`/api/ventas/${an.dataset.an}/anular`, { motivo: mot }); toast('Venta anulada'); m.cerrar(); misVentas(); } catch (x) { fallo(x); }
+      try {
+        const r = await api(`/api/ventas/${an.dataset.an}/anular`, { motivo: mot }); toast('Venta anulada');
+        if (r.nota_credito) {
+          if (window.FAC && FAC.ok) { try { await FAC.notaCredito(+an.dataset.an); } catch (e) { toast('La nota de crédito se hace sola cuando el Puente ARCA responda', 'err'); } }
+          else toast('Tenía factura: la nota de crédito se hace sola cuando abran La 51 en la compu de la caja', 'err');
+        }
+        m.cerrar(); misVentas();
+      } catch (x) { fallo(x); }
     }
   };
   m.alCerrar = () => { if (actual === 'vender') ir('vender'); };
+}
+
+/* columna "Factura" en Ventas */
+function celdaFactura(v) {
+  const hayP = window.FAC && FAC.ok;
+  const ver = (ref, t) => hayP ? `<a href="#" data-ft="${esc(ref)}" onclick="return false" style="white-space:nowrap">${t}</a>` : `<span style="white-space:nowrap">${t}</span>`;
+  let h = '';
+  if (v.fac_estado === 'AUTORIZADA') h = ver(v.fac_ref, 'FC ' + esc(v.fac_numero));
+  else if (v.fac_estado === 'PENDIENTE') h = '<span class="pill">pendiente</span>';
+  else if (v.fac_estado === 'RECHAZADA') h = `<span class="neg" title="${esc(v.fac_obs)}">rechazada</span>`;
+  if (v.nc_estado === 'AUTORIZADA') h += '<div>' + ver('NC:' + v.fac_ref, 'NC ' + esc(v.nc_numero)) + '</div>';
+  else if (v.nc_estado === 'PENDIENTE') h += '<div><span class="pill">NC pendiente</span></div>';
+  if (hayP && v.estado === 'ACTIVA' && v.tipo !== 'CAMBIO' && v.total > 0 && (!v.fac_estado || v.fac_estado === 'RECHAZADA'))
+    h += `<button class="btn chico" data-fa="${v.id}" style="padding:3px 8px">${ico('lista')} Facturar</button>`;
+  return h || '<span class="muted">—</span>';
 }
 
 function pedirMotivo(titulo, texto, boton = 'Anular') {

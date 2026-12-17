@@ -44,3 +44,9 @@ PRUEBAS HECHAS
  - Navegador (PC y celular): crear la cuenta, aceptar términos, cargar prendas con fotos, vender con
    dos medios, pedido con envío, ticket, etiquetas, catálogo PDF y catálogo online (elegir talle,
    armar pedido y mandarlo por WhatsApp). Sin errores.
+
+FACTURA ELECTRÓNICA C (versión 1.1.0)
+  La factura la hace el "Puente ARCA", un programita que va en la compu de la caja
+  (ver el LEEME del Puente ARCA). En esa compu, abrir La 51 SIEMPRE desde el acceso
+  directo "La 51 Mayorista" que crea el puente. Al lado de COBRAR aparece "Factura C".
+  En celulares u otras compus se vende igual, sin factura (se factura después desde Ventas).

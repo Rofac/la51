@@ -1,7 +1,7 @@
 /* Guarda el programa en el equipo: abre rápido y, sin internet, se puede mirar lo último que bajó.
    Al actualizar el programa, cambiar VERSION (así todos los equipos toman los archivos nuevos). */
 const PREFIJO = 'la51-mayorista-';   /* distinto en cada app: en rofac.github.io conviven varias */
-const VERSION = PREFIJO + '1.0.0';
+const VERSION = PREFIJO + '1.1.0';
 const VIEJAS = ['ropa-nube-1.0.0'];   /* nombres de antes de usar PREFIJO */
 const ARCHIVOS = [
   'catalogo.html',
@@ -28,6 +28,7 @@ const ARCHIVOS = [
   'static/datos.js',
   'static/estilo.css',
   'static/gestion.js',
+  'static/factura.js',
   'static/legal.js',
   'static/pedidos.js',
   'static/productos.js',
